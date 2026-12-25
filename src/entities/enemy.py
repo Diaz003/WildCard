@@ -37,6 +37,8 @@ class Enemy:
 
     def draw(self, screen):
         image = self.animation.get_current_frame()
+        times = self.image_size / 64
+        pygame.draw.ellipse(screen, SHADOW, (self.rect.centerx - 17 * times, self.rect.centery + 19 * times, 34 * times, 10 * times))
         screen.blit(image, image.get_rect(center=self.rect.center))
 
     def draw_smile(self, screen):

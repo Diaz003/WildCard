@@ -14,6 +14,7 @@ class Player:
         self.health = 100
         self.max_health = 100
         self.wild_cards = []  # los comodines que ha cogido y no ha gastado
+        self.best = None      # la mano que más daño ha hecho en esta partida: (nombre, daño)
         self.set_corruption(0)
         self.current_animation = self.animations["idle"]
         self.image = self.current_animation.get_current_frame()
@@ -27,6 +28,10 @@ class Player:
         self.animations = {
             action: Animation.from_frames(corrupted_frames(action, corruption)) for action in ("idle", "walk", "attack", "hurt")
         }
+
+    def note_hand(self, name, damage):
+        if self.best is None or damage > self.best[1]:
+            self.best = (name, damage)
 
     def go_to_center(self):
         """Vuelve al centro, el único sitio donde seguro que no hay rocas."""
@@ -68,4 +73,5 @@ class Player:
         self.animate(dt)
 
     def draw(self, screen):
+        pygame.draw.ellipse(screen, SHADOW, (self.rect.x + 15, self.rect.bottom - 13, 34, 10))
         screen.blit(self.image, self.rect)

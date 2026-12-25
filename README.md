@@ -1,47 +1,43 @@
-# WildCard
+<p align="center"><img src="Img/portada.webp" alt="WildCard: Jack, sus cartas y sus cuatro demonios" width="100%"></p>
 
-![WildCard](Img/Portada.png)
+<p align="center">Mazmorras y póker. Eres Jack y peleas contra tus demonios con manos de cartas.<br>Hecho en Python con Pygame. Inspirado en Balatro y The Binding of Isaac.</p>
 
-Juego de mazmorras y cartas hecho en Python con Pygame. Eres Jack: recorres cinco salas y peleas contra tus demonios con manos de póker. Inspirado en Balatro y The Binding of Isaac.
-
-![Una partida: Jack coge un comodín, gana con un trío, se enfrenta a dos jefes y cruza la sala a oscuras](Img/partida.webp)
+<p align="center"><img src="Img/partida.webp" alt="Una partida: Jack gana con un trío, vence al jefe de Ira con una escalera, cruza la sala a oscuras y acaba con un repóker" width="100%"></p>
 
 ## Los cinco niveles
 
-| | |
-|:---:|---|
-| ![Sala gris con rocas en las esquinas](Img/nivel-1.webp) | **1. Negación**<br>Su jefe niega lo que ya ha visto: si repites mano, le haces la mitad. |
-| ![Sala roja con hileras de rocas](Img/nivel-2.webp) | **2. Ira**<br>Corren más y pegan más fuerte. A su jefe, cada golpe le enfada más. |
-| ![Sala dorada con rocas en medio](Img/nivel-3.webp) | **3. Negociación**<br>Antes de pelear te ofrecen un comodín a cambio de vida. |
-| ![Sala a oscuras: solo se ven las sonrisas](Img/nivel-4.webp) | **4. Depresión**<br>Casi no se ve, tienes una carta menos y su jefe no avisa de cuánto va a pegar. |
-| ![Sala abierta con los cuatro demonios de antes](Img/nivel-5.webp) | **5. Redención**<br>Vuelven los demonios de antes. El jefe eres tú, y juega con tus mismas cartas. |
+<p align="center">
+<img src="Img/nivel-1.webp" width="49%" alt="Nivel 1, Negación. Si repites mano, al jefe le haces la mitad">
+<img src="Img/nivel-2.webp" width="49%" alt="Nivel 2, Ira. Corren más y pegan más. Cada golpe enfada al jefe">
+<img src="Img/nivel-3.webp" width="49%" alt="Nivel 3, Negociación. Te ofrecen un trato: un comodín por 10 de vida">
+<img src="Img/nivel-4.webp" width="49%" alt="Nivel 4, Depresión. Casi no se ve, y tienes una carta menos">
+<img src="Img/nivel-5.webp" width="99%" alt="Nivel 5, Redención. Vuelven los demonios de antes. El jefe eres tú, con tus mismas cartas">
+</p>
+
+Con cada victoria, Jack se corrompe un poco más. La partida se guarda sola al empezar cada nivel.
+
+## Las manos
+
+<p align="center"><img src="Img/manos.webp" alt="Carta alta, por 1. Pareja, por 2. Doble pareja, por 2, y escudo. Trío, por 3, y escudo. Escalera, por 3, y te cura. Full, por 4, y lo aturde. Póker, por 6, lo aturde y te cura. Repóker, por 8, lo aturde y te cura"></p>
+
+Las cartas suman y la mano multiplica. J, Q y K valen 10, y el as, 11.
+
+## Los comodines
+
+<p align="center">
+<img src="Img/comodin.webp" width="49%" alt="Comodín: vale por la carta que más convenga">
+<img src="Img/robar.webp" width="49%" alt="Robar: dos cartas más toda la pelea">
+<img src="Img/cambiar.webp" width="49%" alt="Cambiar: tres cambios más">
+<img src="Img/duplicar.webp" width="49%" alt="Duplicar: la próxima mano hace el doble">
+</p>
+
+Están por el suelo de las salas. Se gastan en la pelea que quieras.
 
 ## Cómo se juega
 
-- Muévete con **W A S D**. Si tocas a un demonio, hay pelea. Pausa con **P** o **ESC**.
-- Elige de una a cinco cartas y pulsa **Jugar**. También vale el teclado: los números eligen, **INTRO** juega y **C** cambia.
-- El daño es lo que suman las cartas de la mano por lo que multiplica.
-- Con cada victoria, Jack se corrompe un poco más.
-- La partida se guarda sola al empezar cada nivel.
+<p align="center"><img src="Img/teclas.webp" alt="En la sala: W A S D para andar, ESC para la pausa y F11 para la pantalla completa. En la pelea: del 1 al 9 para elegir cartas, INTRO para jugar, C para cambiar, V para curarte y TAB para ver las manos" width="100%"></p>
 
-![El combate contra el jefe de Ira, con una escalera elegida](Img/combate.webp)
-
-| Mano | Multiplica | Poder |
-|---|:---:|---|
-| Carta alta | x1 | |
-| Pareja | x2 | |
-| Doble pareja | x2 | Su próximo golpe te hace la mitad |
-| Trío | x3 | Su próximo golpe te hace la mitad |
-| Escalera | x3 | Te cura la mitad del daño |
-| Full | x4 | Se queda sin atacar |
-| Póker | x6 | Se queda sin atacar y te cura |
-| Repóker | x8 | Se queda sin atacar y te cura |
-
-Por el suelo hay comodines, que se guardan y se gastan en la pelea que quieras:
-
-| ![Comodín](assets/Cartas/PNG/Comodín/0001.png) | ![Robar](assets/Cartas/PNG/Robar/0001.png) | ![Cambiar](assets/Cartas/PNG/Cambiar/0001.png) | ![Duplicar](assets/Cartas/PNG/Duplicar/0001.png) |
-|:---:|:---:|:---:|:---:|
-| **Comodín**<br>Vale por la carta que más convenga | **Robar**<br>Dos cartas más toda la pelea | **Cambiar**<br>Tres cambios más | **Duplicar**<br>La próxima mano hace el doble |
+Si tocas a un demonio, hay pelea. Ahí también vale el ratón.
 
 ## Cómo se arranca
 
@@ -60,23 +56,21 @@ Usa `pygame-ce`, que es Pygame puesto al día para los Python nuevos. Si ya ten�
 
 | Archivo | Qué lleva |
 |---|---|
-| `src/levels.py` | Los cinco niveles: las salas, dibujadas con letras, y sus números |
+| `src/levels.py` | Los cinco niveles: las salas, dibujadas con letras, y sus números. Para hacer otro, basta con añadirlo ahí |
 | `src/poker.py` | Qué mano es, cuánto daño hace y qué poder da |
 | `src/combat.py` | Los turnos y las cartas |
 | `src/game.py` | La partida: niveles, música y pantallas |
-| `src/save.py` | Guardar y seguir otro día |
+| `src/ui.py` y `src/effects.py` | Los botones, los paneles, las letras y los efectos |
+| `src/save.py` | Guardar la partida, las opciones y el récord |
 | `src/entities/` | Jack, los demonios, los jefes y las cartas |
 | `src/database.py` | Guardar en MongoDB. El juego todavía no lo usa |
-
-Para hacer otro nivel basta con añadirlo a la lista de `src/levels.py`.
-
-## Qué falta
 
 WildCard empezó como un póker en Java y pasó a Python a mitad de camino. Queda contar la historia de Jack.
 
 ## Créditos
 
-- Cartas y personaje: pixel art hecho con Pixelorama. Los demonios y los comodines salen de esos mismos dibujos.
-- Efectos de sonido: hechos para el juego.
-- Música de la sala: «Devastation and Revenge», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Música del jefe: «[Epic Boss Battle](https://opengameart.org/content/boss-battle-music)», de Juhani Junkala (SubspaceAudio), CC0.
+- **Cartas y personaje:** pixel art hecho con Pixelorama. Los demonios y los comodines salen de esos mismos dibujos.
+- **Efectos de sonido:** hechos para el juego.
+- **Música de la sala:** «Devastation and Revenge», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Música del jefe:** «[Epic Boss Battle](https://opengameart.org/content/boss-battle-music)», de Juhani Junkala (SubspaceAudio), CC0.
+- **Letras:** [Jersey 10](https://fonts.google.com/specimen/Jersey+10) y [Jacquard 12](https://fonts.google.com/specimen/Jacquard+12), con licencia OFL.

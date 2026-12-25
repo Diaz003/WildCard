@@ -3,7 +3,8 @@
 
 from collections import Counter
 from dataclasses import dataclass
-from itertools import product
+from functools import lru_cache
+from itertools import combinations_with_replacement
 
 WILD = "Comodín"
 VALUES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
@@ -33,15 +34,33 @@ POWERS = {
 @dataclass
 class Hand:
     name: str
-    points: int  # lo que suman las cartas que forman la mano
+    used: tuple  # las cartas que forman la mano: solo puntúan esas
+
+    @property
+    def points(self):
+        return sum(POINTS[value] for value in self.used)
+
+    @property
+    def times(self):
+        return HANDS[self.name][0]
 
     @property
     def damage(self):
-        return self.points * HANDS[self.name][0]
+        return self.points * self.times
 
     @property
     def powers(self):
         return HANDS[self.name][1]
+
+    def count(self, values):
+        """Lo que suma cada una de estas cartas. Los comodines, lo de la carta por la que valen."""
+        left = list(self.used)
+        points = [None if value == WILD else 0 for value in values]
+        for i, value in enumerate(values):
+            if value in left:
+                left.remove(value)
+                points[i] = POINTS[value]
+        return [POINTS[left.pop()] if p is None and left else p or 0 for p in points]
 
 
 def is_straight(values):
@@ -52,7 +71,7 @@ def is_straight(values):
 
 
 def read_hand(values):
-    """Qué mano forman estas cartas. Solo puntúan las que la forman, y aquí no se entiende de comodines."""
+    """Qué mano forman estas cartas. Aquí no se entiende de comodines."""
     groups = sorted(Counter(values).items(), key=lambda g: (g[1], RANK[g[0]]), reverse=True)
     counts = [count for _, count in groups]
     if counts[0] == 5:
@@ -71,11 +90,16 @@ def read_hand(values):
         name, used = "Pareja", groups[:1]
     else:
         name, used = "Carta alta", groups[:1]
-    return Hand(name, sum(POINTS[value] * count for value, count in used))
+    return Hand(name, tuple(value for value, count in used for _ in range(count)))
 
 
 def best_hand(values):
     """La mano que forman, con cada comodín valiendo por la carta que más convenga."""
+    return find_best(tuple(sorted(values)))
+
+
+@lru_cache(maxsize=2000)
+def find_best(values):
     known = [v for v in values if v != WILD]
     wilds = len(values) - len(known)
-    return max((read_hand(known + list(extra)) for extra in product(VALUES, repeat=wilds)), key=lambda h: h.damage)
+    return max((read_hand(known + list(extra)) for extra in combinations_with_replacement(VALUES, wilds)), key=lambda h: h.damage)
