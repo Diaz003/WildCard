@@ -23,19 +23,18 @@ class PauseMenu:
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_p, pygame.K_ESCAPE):
-            self.game.game_state = "PLAYING"
+            self.game.resume()
         elif event.type == pygame.MOUSEBUTTONDOWN:
             for btn in self.buttons:
                 if btn.rect.collidepoint(event.pos):
                     if btn.action == "resume":
-                        self.game.game_state = "PLAYING"
+                        self.game.resume()
                     elif btn.action == "options":
                         self.game.options_menu = OptionsMenu(self.game, volver_a="PAUSE")
                         self.game.game_state = "OPTIONS"
                     elif btn.action == "menu":
-                        # Reset game and return to menu
-                        self.game.reset_game()
-                        self.game.game_state = "MENU"
+                        # El nivel ya se guardó al empezarlo
+                        self.game.go_to_menu()
 
     def draw(self, screen):
         # Dibuja overlay

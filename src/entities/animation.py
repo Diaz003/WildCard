@@ -43,7 +43,7 @@ class Animation:
         return self.frames[self.frame_index]
 
     @classmethod
-    def from_surface(cls, surface, frame_duration=0.1):
+    def from_frames(cls, frames, frame_duration=0.1):
         instance = cls.__new__(cls)
-        instance.start([surface], frame_duration)
+        instance.start(frames, frame_duration)
         return instance

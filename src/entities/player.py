@@ -3,6 +3,7 @@
 import pygame
 from src.settings import *
 from src.entities.animation import Animation
+from src.entities.looks import corrupted_frames
 
 class Player:
     def __init__(self, game):
@@ -12,16 +13,20 @@ class Player:
         self.speed = PLAYER_SPEED
         self.health = 100
         self.max_health = 100
-        self.animations = {
-            "idle": Animation(ruta("Characters", "jack", "idle")),
-            "walk": Animation(ruta("Characters", "jack", "walk"))
-        }
+        self.wild_cards = []  # los comodines que ha cogido y no ha gastado
+        self.set_corruption(0)
         self.current_animation = self.animations["idle"]
         self.image = self.current_animation.get_current_frame()
         self.rect = self.image.get_rect()
         # Lo que choca es el cuerpo, sin los bordes vacíos del dibujo
         self.hitbox = pygame.Rect(0, 0, 36, 46)
         self.go_to_center()
+
+    def set_corruption(self, corruption):
+        """Cada victoria le pasa factura: de 0, como nuevo, a 1, corrompido del todo."""
+        self.animations = {
+            action: Animation.from_frames(corrupted_frames(action, corruption)) for action in ("idle", "walk", "attack", "hurt")
+        }
 
     def go_to_center(self):
         """Vuelve al centro, el único sitio donde seguro que no hay rocas."""

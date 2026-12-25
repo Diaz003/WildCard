@@ -17,8 +17,11 @@ RED = (255, 0, 0)
 GREEN = (0, 255, 0)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
+GOLD = (255, 215, 0)
+GRAY = (165, 165, 165)
 BUTTON_COLOR = (70, 70, 70)
 BUTTON_HOVER_COLOR = (100, 100, 100)
+BUTTON_OFF_COLOR = (42, 42, 42)
 
 
 def ruta(*partes):

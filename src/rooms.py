@@ -1,17 +1,22 @@
 # src/rooms.py
 
-import pygame
+import math
 import random
+import pygame
 from src.settings import *
+from src.entities.cards import FloorCard
+from src.levels import WILD_LETTERS
 
 class Room:
     tiles = None  # las imágenes se leen del disco una sola vez
 
-    def __init__(self):
+    def __init__(self, level):
+        self.level = level
         self.tile_size = 64
         self.load_tiles()
-        self.generate_room()
+        self.read_plan()
         self.image = self.paint_room()
+        self.darkness = self.make_darkness() if level.dark else None
 
     def load_tiles(self):
         if Room.tiles:
@@ -39,28 +44,14 @@ class Room:
         rock.fill((80, 80, 80))       # Gris oscuro
         return floor, floor.copy(), rock
 
-    def generate_room(self):
-        self.width = WINDOW_WIDTH // self.tile_size
-        self.height = WINDOW_HEIGHT // self.tile_size
-
-        # Mapa básico (0 = suelo, 1 = muro, 2 = roca)
-        self.layout = [[0 for _ in range(self.width)] for _ in range(self.height)]
-
-        # Bordes
-        for x in range(self.width):
-            self.layout[0][x] = 1
-            self.layout[-1][x] = 1
-        for y in range(self.height):
-            self.layout[y][0] = 1
-            self.layout[y][-1] = 1
-
-        # Rocas aleatorias, nunca en el centro: ahí empieza el jugador y se quedaría atrapado
-        start = pygame.Rect(0, 0, self.tile_size * 3, self.tile_size * 3)
-        start.center = (WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2)
-        for _ in range(random.randint(5, 10)):
-            x, y = random.randint(1, self.width-2), random.randint(1, self.height-2)
-            if not start.colliderect(self.tile_rect(x, y)):
-                self.layout[y][x] = 2
+    def read_plan(self):
+        """Pasa el dibujo del nivel a números: 0 = suelo, 1 = muro, 2 = roca. Las letras son comodines."""
+        plan = self.level.room.split()
+        self.layout = [[{"#": 1, "o": 2}.get(tile, 0) for tile in row] for row in plan]
+        self.width = len(self.layout[0])
+        self.height = len(self.layout)
+        self.wild_cards = [FloorCard(WILD_LETTERS[tile], self.tile_rect(x, y).center)
+                           for y, row in enumerate(plan) for x, tile in enumerate(row) if tile in WILD_LETTERS]
 
     def tile_rect(self, x, y):
         return pygame.Rect(x * self.tile_size, y * self.tile_size, self.tile_size, self.tile_size)
@@ -74,6 +65,13 @@ class Room:
                 if not inside or self.layout[y][x] != 0:
                     return True
         return False
+
+    def far_places(self, point, distance):
+        """Las casillas de suelo que quedan lejos de ese punto, revueltas."""
+        floor = [self.tile_rect(x, y).center for y in range(self.height) for x in range(self.width) if self.layout[y][x] == 0]
+        places = [center for center in floor if math.dist(center, point) > distance]
+        random.shuffle(places)
+        return places
 
     def paint_room(self):
         """Pinta la sala una vez; luego solo hay que copiarla en cada fotograma."""
@@ -89,7 +87,22 @@ class Room:
                 if self.layout[y][x] == 2:
                     rock = self.tiles['rock']
                     image.blit(rock, rock.get_rect(midbottom=self.tile_rect(x, y).midbottom))
+        # Toda la sala coge algo del color de su nivel
+        image.fill([110 + c * 145 // 255 for c in self.level.color], special_flags=pygame.BLEND_RGB_MULT)
         return image
+
+    def make_darkness(self):
+        """Un velo negro con un hueco de luz en medio. Mide el doble que la pantalla para poder moverlo con Jack."""
+        veil = pygame.Surface((WINDOW_WIDTH * 2, WINDOW_HEIGHT * 2), pygame.SRCALPHA)
+        veil.fill((4, 6, 18, 244))
+        for radius in range(250, 0, -5):
+            pygame.draw.circle(veil, (4, 6, 18, int(244 * (radius / 250) ** 2)), (WINDOW_WIDTH, WINDOW_HEIGHT), radius)
+        return veil
 
     def draw(self, screen):
         screen.blit(self.image, (0, 0))
+
+    def draw_darkness(self, screen, light):
+        """Todo a oscuras menos lo que rodea a la luz, que la lleva Jack."""
+        if self.darkness:
+            screen.blit(self.darkness, (light[0] - WINDOW_WIDTH, light[1] - WINDOW_HEIGHT))
