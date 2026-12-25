@@ -16,7 +16,7 @@ class Database:
 
     def get_collection(self, collection_name):
         """Obtiene una colección de la base de datos."""
-        if self.client:
+        if self.client is not None:
             return self.db[collection_name]
         return None
 
@@ -24,7 +24,7 @@ class Database:
         """Inserta un documento en la colección especificada."""
         try:
             collection = self.get_collection(collection_name)
-            if collection and isinstance(data, dict):
+            if collection is not None and isinstance(data, dict):
                 result = collection.insert_one(data)
                 return result.inserted_id
             print("❌ Error: Datos inválidos o colección no encontrada.")
@@ -35,7 +35,7 @@ class Database:
         """Busca un documento en la colección."""
         try:
             collection = self.get_collection(collection_name)
-            return collection.find_one(query) if collection else None
+            return collection.find_one(query) if collection is not None else None
         except PyMongoError as e:
             print(f"❌ Error al buscar en {collection_name}: {e}")
 
@@ -43,7 +43,7 @@ class Database:
         """Actualiza un documento en la colección."""
         try:
             collection = self.get_collection(collection_name)
-            if collection:
+            if collection is not None:
                 result = collection.update_one(query, {"$set": update_values})
                 return result.modified_count
         except PyMongoError as e:
@@ -53,7 +53,7 @@ class Database:
         """Elimina un documento en la colección."""
         try:
             collection = self.get_collection(collection_name)
-            if collection:
+            if collection is not None:
                 result = collection.delete_one(query)
                 return result.deleted_count
         except PyMongoError as e:
@@ -61,7 +61,7 @@ class Database:
 
     def close_connection(self):
         """Cierra la conexión con MongoDB."""
-        if self.client:
+        if self.client is not None:
             self.client.close()
             print("🔌 Conexión con MongoDB cerrada.")
 

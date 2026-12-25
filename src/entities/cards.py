@@ -1,7 +1,6 @@
 # src/entities/cards.py
 
 import pygame
-import os
 from src.settings import *
 from src.entities.animation import Animation
 
@@ -16,21 +15,15 @@ class Card:
         self.scale_factor = 1.0
 
     def load_animation(self):
-        try:
-            if self.value == "Heal":
-                surf = pygame.Surface((100, 140))
-                surf.fill((0, 255, 0))  # Verde brillante para curación
-                return Animation.from_surface(surf)
-            path = os.path.join("assets", "Cartas", "PNG", self.suit, self.value)
-            print(f"Intentando cargar animación desde: {path}")
-            if not os.path.exists(path):
-                raise FileNotFoundError
-            return Animation(path, frame_duration=0.1)
-        except Exception as e:
-            print(f"Error cargando carta {self.value}: {str(e)}")
+        if self.value == "Heal":
             surf = pygame.Surface((100, 140))
-            surf.fill((50, 50, 200))
+            surf.fill(GREEN)  # Verde brillante para curación
+            font = pygame.font.Font(None, 34)
+            for text, y in (("CURAR", 55), ("+20", 85)):
+                line = font.render(text, True, BLACK)
+                surf.blit(line, line.get_rect(center=(50, y)))
             return Animation.from_surface(surf)
+        return Animation(ruta("Cartas", "PNG", self.suit, self.value), frame_duration=0.1)
 
     def update(self, dt, mouse_pos):
         self.animation.update(dt)

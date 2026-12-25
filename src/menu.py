@@ -30,10 +30,10 @@ class Menu:
             Button("Salir", WINDOW_WIDTH//2 - 100, 410, 200, 50, "quit")
         ]
 
-    def draw(self, screen):
-        screen.fill(BG_COLOR)
+    def draw(self, screen, bg_color=BG_COLOR):
+        screen.fill(bg_color)
         font = pygame.font.Font(None, 72)
-        title = font.render("WILDCARD", True, WHITE)
+        title = font.render("WILDCARD", True, color_texto(bg_color))
         title_rect = title.get_rect(center=(WINDOW_WIDTH//2, 100))
         screen.blit(title, title_rect)
         for button in self.buttons:

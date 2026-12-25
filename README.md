@@ -1,191 +1,53 @@
-# WILDCARD
+# WildCard
 
-![Portada de la imagen](Img/Portada.png)
- 
-![Imagenes](Img/index.png)
+![WildCard](Img/Portada.png)
 
-1. [Introducción y Objetivos](#introducción-y-objetivos)
-2. [Descripción del Juego](#descripción-del-juego)
-3. [Tecnologías Utilizadas](#tecnologías-utilizadas)
-4. [Bibliografía](#bibliografía)
-5. [Anexo](#anexo)
-6. [Conclusión](#conclusión)
-7. [Avances Implementados](#avances-implementados)
-   - [Creación de la Narrativa y Conceptual](#creación-de-la-narrativa-y-conceptual)
-   - [Actualización Tecnológica](#actualización-tecnológica)
-   - [Nuevas Mecánicas de Juego](#nuevas-mecánicas-de-juego)
-8. [Actualizaciones a Secciones Existentes](#actualizaciones-a-secciones-existentes)
+Juego de mazmorras y cartas hecho en Python con Pygame. Eres Jack: recorres una sala de piedra y, cuando un enemigo te alcanza, la pelea se decide con cartas. Inspirado en Balatro y The Binding of Isaac.
 
----
+| La sala | El combate |
+|:---:|:---:|
+| ![Jack en la sala, con cinco enemigos y tres rocas](Img/partida.webp) | ![La mano de cinco cartas y las dos barras de vida](Img/combate.webp) |
 
-## Introducción y Objetivos
+## Cómo se juega
 
-Es un proyecto basado en la creación de un juego de cartas en Java, en el que los jugadores deben formar la mejor mano de póker posible, pero con un toque único de cartas comodín Wild que alteran el curso de la partida. A diferencia del póker tradicional, las cartas Wild tienen poderes especiales que permiten robar cartas, cambiar el valor de una carta en la mano, o incluso duplicar el valor de una mano, lo que agrega una capa de estrategia y sorpresas al juego.
+- Muévete con **W A S D**. Pausa con **P** o **ESC**.
+- En el combate, elige una carta con el ratón:
+  - del 2 al 10, quitan el doble de su número;
+  - J, Q, K y A, quitan 15;
+  - la verde te cura 20.
+- Después ataca el enemigo, que quita 10.
+- Al vencer a los cinco enemigos sale el jefe. Son tres niveles, cada uno más duro que el anterior.
 
-El objetivo principal es brindar una experiencia lúdica inmersiva y accesible, diseñada para entretener y desafiar tanto a principiantes como a expertos en juegos de cartas. A través de su diseño y mecánicas, WildCard destaca por:
+## Cómo se arranca
 
-- Implementar las reglas fundamentales del póker de manera clara y funcional.
-- Incorporar elementos creativos para personalizar la experiencia, como animaciones, efectos visuales y dinámicas novedosas.
-- Incluir una IA adaptable que permita a los jugadores enfrentarse a oponentes virtuales con distintos niveles de habilidad.
-- Crear una interfaz gráfica moderna y sencilla, utilizando JavaFX o Swing, que optimice la experiencia del usuario.
+Necesitas Python 3.10 o más nuevo.
 
-![Imagenes](Img/DiedCarts.png)
+```bash
+git clone https://github.com/Diaz003/WildCard.git
+cd WildCard
+pip install -r requirements.txt
+python -m src.main
+```
 
----
+Usa `pygame-ce`, que es Pygame puesto al día para los Python nuevos. Si ya tenías el otro, quítalo antes con `pip uninstall pygame`.
 
-## Descripción del Juego
+## Por dentro
 
-Es un juego de cartas basado en el póker, pero con una variación importante: el uso de cartas comodín Wild que alteran las reglas de la partida.
+| Archivo | Qué lleva |
+|---|---|
+| `src/game.py` | La partida: niveles, música y pantallas |
+| `src/combat.py` | Los turnos y las cartas |
+| `src/rooms.py` | La sala, que cambia en cada nivel |
+| `src/entities/` | Jack, los enemigos, el jefe y las cartas |
+| `src/options_menu.py` | Tamaño de ventana, color de fondo y FPS |
+| `src/database.py` | Guardar en MongoDB. El juego todavía no lo usa |
 
-Al inicio, cada jugador recibe dos cartas ocultas, y las cartas comunitarias se descubren en la mesa durante tres fases del juego. Además, durante la partida, las cartas Wild pueden aparecer en cualquier momento, lo que añade un elemento impredecible. Estas cartas tienen poderes especiales como:
+## Qué falta
 
-- **Robar** una carta de otro jugador.
-- **Cambiar** el valor de una de tus cartas.
-- **Duplicar** el valor de tu mano.
-- **Jokers**: Las cartas Joker son comodines especiales que introducen tanto ventajas como desventajas.
+WildCard empezó como un póker en Java y pasó a Python a mitad de camino. Quedan la historia de Jack, las manos de póker con poderes, guardar la partida y los dibujos de los enemigos, que ahora son cuadrados.
 
-El objetivo sigue siendo formar la mejor mano de póker, pero las cartas Wild crean un entorno mucho más dinámico y emocionante.
+## Créditos
 
-
-![Imagenes](Img/jokerCart.png)
-
----
-
-## Tecnologías Utilizadas
-
-- **Java**: El lenguaje de programación utilizado para crear el juego. Es potente, flexible y perfecto para este tipo de proyectos.
-- **JavaFX/Swing**: Las herramientas para crear la interfaz gráfica. Con ellas, diseñaremos una experiencia visual clara y atractiva.
-- **Algoritmos de IA**: Para crear oponentes controlados por computadora con diferentes niveles de dificultad, que se adapten a tus estrategias y mantengan el desafío alto.
-- **Visual Studio Code**: El entorno de desarrollo elegido por su flexibilidad y herramientas integradas.
-- **Extension Pack for Java**: Lo necesario para programar, depurar y ejecutar proyectos en Java de forma eficiente.
-
-![Imagenes](Img/Vs+Java.png)
-
----
-
-## Bibliografía
-
-Para el desarrollo de este proyecto se han utilizado diversos recursos tanto académicos como en línea. A continuación, se listan las fuentes más relevantes:
-
-- [Oracle Java Documentation](https://docs.oracle.com/en/java/)
-- [JavaFX Documentation](https://openjfx.io/)
-- [Swing Documentation](https://docs.oracle.com/javase/tutorial/uiswing/)
-- [W3Schools](https://www.w3schools.com/java/)
-- [Stack Overflow](https://stackoverflow.com/)
-
----
-
-## Anexo
-
-A continuación, se podría incluir una captura de pantalla representativa de la interfaz del juego WildCard, mostrando las cartas y la visualización general del juego.
-
-### Código Fuente Completo
-
-A continuación, se encuentra el código fuente de todo el proyecto WildCard. Puedes descargar el archivo completo para ver cómo se implementa la lógica del juego, las cartas Wild y Joker, y el funcionamiento de la inteligencia artificial.
-
-**[Descargar código fuente completo de WildCard](https://www.ejemplo.com)**
-
----
-
-## Conclusión
-
-No solo es una variación del póker tradicional, sino que aporta mecánicas innovadoras que enriquecen la experiencia de juego. Las cartas comodín Wild y los Jokers introducen un nivel de imprevisibilidad y estrategia que hace que cada partida sea única y emocionante. Estos elementos permiten a los jugadores experimentar giros sorprendentes, creando una atmósfera dinámica y desafiante.
-
-Además de las mecánicas del juego, se ha integrado una programación avanzada en Java, lo que permite crear una experiencia fluida y accesible. Gracias a herramientas como JavaFX y Swing, la interfaz gráfica es atractiva y funcional. El uso de algoritmos de IA también ofrece una jugabilidad interesante, permitiendo que los jugadores se enfrenten a oponentes con diversos niveles de habilidad.
-
-En resumen, **WildCard** es un juego que ofrece más que solo ganar: se trata de adaptarse, planificar, y disfrutar de los giros inesperados que ofrece el juego.
-
-![Imagenes](Img/Conclusion.png)
-
-
----
-
-## Avances Implementados
-
-### Creación de la Narrativa y Conceptual
-
-- **Historia y Ambientación**:
-  - Mundo distópico donde las cartas representan demonios internos del protagonista Jack.
-  - Narrativa psicológica con 5 niveles simbólicos: Negación, Ira, Negociación, Depresión, Redención.
-  - Sistema de corrupción: Cada victoria en el juego degrada visualmente al personaje.
-
-*(Inspirado en Balatro y The Binding of Isaac)*
-
-
-![Imagenes](Img/CartaA_animada.gif)
-
-
-### Actualización Tecnológica
-
-| **Componentes** | **Tecnología** | **Justificación** |
-|----------------|--------------|-----------------|
-| Motor | Pygame | Ideal para desarrollo rápido en 2D y gestión de sprites |
-| Gráficos | Pixelorama & PIL | Creación de pixel art |
-| Datos | MongoDB | Almacena el progreso del jugador |
-| Código | Python | Sencillez |
-
-#### Ventajas de Python sobre Java:
-
-- Mayor ecosistema de librerías para desarrollo rápido.
-- Sencillez a la hora de leer el código.
-
-### Nuevas Mecánicas de Juego
-
-- **Sistema de Combate Mejorado**:
-  - Manos de póker desbloquean habilidades especiales.
-  - Cartas malditas con efectos permanentes.
-  - Sistema de apuestas con consecuencias narrativas.
-
-- **Innovaciones Técnicas**:
-  - Generación procedural de mazos usando algoritmos *Wave Function Collapse*.
-  - Implementación de shaders GLSL para efectos de corrupción visual.
-
----
-
-## Actualizaciones a Secciones Existentes
-
-**Tecnologías Utilizadas (Actualizado):**
-
-- Python 3.11 + Pygame 2.5
-- MongoDB Atlas para persistencia de datos
-
-
-## 🃏 WildCard - Versión v3.0
-
-¡Lanzamos una nueva versión cargada de mejoras, narrativa intensa y mucha estrategia! 🔥
-
-### ✨ Novedades destacadas:
-
-- 📖 **Nueva narrativa psicológica**:
-  - Protagonista: Jack, atrapado en un mundo distorsionado.
-  - Etapas emocionales: Negación, Ira, Negociación, Depresión y Redención.
-  - Sistema de corrupción visual del personaje según el progreso.
-
-- ⚔️ **Mejora en el sistema de combate**:
-  - Las manos de póker desbloquean poderes especiales.
-  - Cartas malditas con efectos negativos duraderos.
-  - Sistema de apuestas con consecuencias narrativas.
-
-- 🧠 **IA avanzada**:
-  - Oponentes virtuales con niveles de dificultad adaptativos.
-
-- 🕹️ **Cambio de tecnología**:
-  - Migración a **Python** + **Pygame**.
-  - Uso de **MongoDB Atlas** para persistencia de datos.
-  - Pixel art creado con **Pixelorama** y efectos visuales con **GLSL Shaders**.
-
-- 🖼️ **Nuevos sprites y animaciones**:
-  - Integración de imágenes animadas.
-  - Mejora visual de la interfaz del jugador.
-
-### 📁 Estructura del proyecto
-
-```plaintext
-WildCard/
-├── assets/            # Sprites, sonidos, fuentes
-├── src/               # Código fuente en Python
-│   ├── main.py
-│   ├── game.py
-│   ├── player.py
-│   ├── ...
-├── README.md          # Documentación completa del proyecto
+- Cartas y personaje: pixel art hecho con Pixelorama.
+- Música de la sala: «Devastation and Revenge», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Música del jefe: «[Epic Boss Battle](https://opengameart.org/content/boss-battle-music)», de Juhani Junkala (SubspaceAudio), CC0.

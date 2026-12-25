@@ -2,6 +2,7 @@
 import pygame
 from src.settings import *
 from src.menu import Button
+from src.options_menu import OptionsMenu
 
 class PauseMenu:
     def __init__(self, game):
@@ -18,33 +19,28 @@ class PauseMenu:
         # Overlay semitransparente
         self.overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.overlay.set_alpha(150)
-        self.overlay.fill((0, 0, 0))
+        self.overlay.fill(BLACK)
 
     def handle_event(self, event):
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            pos = pygame.mouse.get_pos()
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_p, pygame.K_ESCAPE):
+            self.game.game_state = "PLAYING"
+        elif event.type == pygame.MOUSEBUTTONDOWN:
             for btn in self.buttons:
-                if btn.rect.collidepoint(pos):
+                if btn.rect.collidepoint(event.pos):
                     if btn.action == "resume":
                         self.game.game_state = "PLAYING"
                     elif btn.action == "options":
+                        self.game.options_menu = OptionsMenu(self.game, volver_a="PAUSE")
                         self.game.game_state = "OPTIONS"
-                        self.game.options_menu = OptionsMenu(self.game)
                     elif btn.action == "menu":
                         # Reset game and return to menu
                         self.game.reset_game()
                         self.game.game_state = "MENU"
-        elif event.type == pygame.MOUSEMOTION:
-            pos = event.pos
-            for btn in self.buttons:
-                btn.check_hover(pos)
 
     def draw(self, screen):
         # Dibuja overlay
         screen.blit(self.overlay, (0, 0))
         # Dibuja cada botón
         for btn in self.buttons:
+            btn.check_hover(self.game.mouse_pos())
             btn.draw(screen)
-
-# Nota: Asegúrate de importar OptionsMenu en la parte superior si no está ya importado:
-from src.options_menu import OptionsMenu

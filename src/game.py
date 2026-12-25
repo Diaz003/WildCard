@@ -1,6 +1,6 @@
 # src/game.py
+import os
 import pygame
-import time
 from src.settings import *
 from src.menu import Menu
 from src.entities.player import Player
@@ -16,9 +16,9 @@ class Game:
     def __init__(self):
         # Inicialización de Pygame y audio
         pygame.init()
-        pygame.mixer.init()
+        self.init_audio()
         self.fps = FPS
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        self.set_resolution((WINDOW_WIDTH, WINDOW_HEIGHT))
         pygame.display.set_caption("WILDCARD")
         self.clock = pygame.time.Clock()
 
@@ -50,19 +50,37 @@ class Game:
         self.combat = None
         self.combat_enemy = None
         self.game_state = "MENU"  # MENU, TUTORIAL, OPTIONS, PLAYING, COMBAT, PAUSE, GAME_OVER, VICTORY
-        self.game_start_time = None
-        self.elapsed_time = 0
+        self.elapsed_time = 0  # segundos jugados, sin contar las pausas
         self.game_over_button_rect = pygame.Rect(WINDOW_WIDTH//2 - 100, 500, 200, 50)
 
+    # ---- Ventana ----
+    def set_resolution(self, size):
+        """El juego se pinta siempre a 1280x720 y luego se ajusta a la ventana: así no se corta nada."""
+        self.window = pygame.display.set_mode(size)
+        self.screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT)).convert()
+
+    def mouse_pos(self, pos=None):
+        """Pasa la posición del ratón en la ventana a la del juego."""
+        x, y = pygame.mouse.get_pos() if pos is None else pos
+        width, height = self.window.get_size()
+        return x * WINDOW_WIDTH // width, y * WINDOW_HEIGHT // height
+
     # ---- Música ----
+    def init_audio(self):
+        """Si el ordenador no tiene sonido, se juega sin música en vez de cerrarse."""
+        try:
+            pygame.mixer.init()
+        except pygame.error:
+            os.environ["SDL_AUDIODRIVER"] = "dummy"
+            pygame.mixer.init()
+
     def play_general_music(self):
-        pygame.mixer.music.load('assets/music/Devastation and Revenge.mp3')
-        pygame.mixer.music.play(-1)
+        pygame.mixer.music.load(ruta("music", "Devastation and Revenge.mp3"))
+        pygame.mixer.music.play(-1, fade_ms=1000)
 
     def play_boss_music(self):
-        pygame.mixer.music.fadeout(1000)
-        pygame.mixer.music.load('assets/music/Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav')
-        pygame.mixer.music.play(-1)
+        pygame.mixer.music.load(ruta("music", "Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav"))
+        pygame.mixer.music.play(-1, fade_ms=1000)
 
     # ---- Bucle principal ----
     def run(self):
@@ -79,14 +97,16 @@ class Game:
                 pygame.quit()
                 raise SystemExit
 
-            # Toggle pausa con P o ESC
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button != 1:  # la rueda y los otros botones no pulsan nada
+                    continue
+                event = pygame.event.Event(event.type, button=1, pos=self.mouse_pos(event.pos))
+
+            # Pausa con P o ESC (dentro de la pausa manda PauseMenu)
             if self.game_state == "PLAYING" and event.type == pygame.KEYDOWN and event.key in (pygame.K_p, pygame.K_ESCAPE):
                 self.game_state = "PAUSE"
-            elif self.game_state == "PAUSE" and event.type == pygame.KEYDOWN and event.key in (pygame.K_p, pygame.K_ESCAPE):
-                # En pausa, el manejo de reanudar/otros botones está en PauseMenu
-                pass
+                continue
 
-            # Manejo específico en pausa
             if self.game_state == "PAUSE":
                 self.pause_menu.handle_event(event)
                 continue
@@ -97,7 +117,6 @@ class Game:
                     if b.rect.collidepoint(event.pos):
                         if b.action == "play":
                             self.game_state = "PLAYING"
-                            self.game_start_time = time.time()
                         elif b.action == "tutorial":
                             self.game_state = "TUTORIAL"
                             self.tutorial = Tutorial(self)
@@ -129,21 +148,16 @@ class Game:
 
     # ---- Lógica de juego ----
     def update(self):
-        if self.game_state in ["PAUSE", "GAME_OVER", "VICTORY"]:
-            return
+        if self.game_state in ("PLAYING", "COMBAT"):
+            self.elapsed_time += self.dt
 
         if self.game_state == "PLAYING":
             self.player.update(self.dt)
-            if self.player.health <= 0:
-                self.elapsed_time = time.time() - self.game_start_time
-                self.game_state = "GAME_OVER"
-                pygame.mixer.music.fadeout(1000)
-                return
 
             # Spawnear jefe cuando no hay enemigos normales
-            if not any(not isinstance(e, Boss) for e in self.enemies) and not self.boss_spawned:
-                boss = Boss(self.room, min_distance=200)
-                boss.health += (self.current_level - 1) * 50
+            if not self.enemies and not self.boss_spawned:
+                boss = Boss(self.room, self.player.rect.center)
+                boss.add_level((self.current_level - 1) * 50)
                 self.enemies.append(boss)
                 self.boss_spawned = True
                 self.play_boss_music()
@@ -155,37 +169,42 @@ class Game:
                     self.start_combat(e)
 
         elif self.game_state == "COMBAT":
-            mouse_pos = pygame.mouse.get_pos()
-            self.combat.update(self.dt, mouse_pos)
+            self.combat.update(self.dt, self.mouse_pos())
             if self.combat.state == "finished" and self.combat.transition_timer >= 2.0:
-                if isinstance(self.combat_enemy, Boss):
-                    if self.current_level >= self.max_levels:
-                        self.game_state = "VICTORY"
-                        pygame.mixer.music.fadeout(1000)
-                    else:
-                        self.current_level += 1
-                        self.reset_level()
-                        self.game_state = "PLAYING"
-                        self.play_general_music()
-                else:
-                    self.enemies.remove(self.combat_enemy)
-                    self.game_state = "PLAYING"
-                self.combat = None
-                self.boss_spawned = False
+                self.end_combat()
 
     def start_combat(self, enemy):
         self.game_state = "COMBAT"
         self.combat_enemy = enemy
-        self.combat = Combat(self.player, enemy)
+        self.combat = Combat(self.player, enemy, "Jefe" if isinstance(enemy, Boss) else "Enemigo")
+
+    def end_combat(self):
+        self.combat = None
+        if self.player.health <= 0:  # lo primero: si has perdido, da igual contra quién
+            self.end_game("GAME_OVER")
+        elif not isinstance(self.combat_enemy, Boss):
+            self.enemies.remove(self.combat_enemy)
+            self.game_state = "PLAYING"
+        elif self.current_level >= self.max_levels:
+            self.end_game("VICTORY")
+        else:
+            self.current_level += 1
+            self.reset_level()
+            self.game_state = "PLAYING"
+            self.play_general_music()
+
+    def end_game(self, state):
+        self.game_state = state
+        pygame.mixer.music.fadeout(1000)
 
     # ---- Gestión de niveles ----
     def reset_level(self):
         self.room = Room()
+        self.player.go_to_center()
         self.enemies = []
         for _ in range(5):
-            e = Enemy(self.room)
-            e.health += (self.current_level - 1) * 10
-            e.speed *= 1 + (self.current_level - 1) * 0.05
+            e = Enemy(self.room, self.player.rect.center)
+            e.add_level((self.current_level - 1) * 10, (self.current_level - 1) * 0.05)
             self.enemies.append(e)
         self.boss_spawned = False
 
@@ -194,16 +213,20 @@ class Game:
         self.current_level = 1
         self.reset_level()
         self.elapsed_time = 0
-        self.game_start_time = None
         self.play_general_music()
 
     # ---- Dibujado ----
+    def draw_room(self):
+        self.room.draw(self.screen)
+        self.player.draw(self.screen)
+        for e in self.enemies:
+            e.draw(self.screen)
+
     def draw(self):
         if self.game_state == "MENU":
-            mp = pygame.mouse.get_pos()
             for b in self.menu.buttons:
-                b.check_hover(mp)
-            self.menu.draw(self.screen)
+                b.check_hover(self.mouse_pos())
+            self.menu.draw(self.screen, self.current_bg_color)
 
         elif self.game_state == "TUTORIAL":
             self.tutorial.draw(self.screen)
@@ -212,26 +235,18 @@ class Game:
             self.options_menu.draw(self.screen)
 
         elif self.game_state == "PLAYING":
-            self.screen.fill(self.current_bg_color)
-            self.room.draw(self.screen)
-            self.player.draw(self.screen)
-            for e in self.enemies:
-                e.draw(self.screen)
+            self.draw_room()
             font = pygame.font.Font(None, 36)
             lvl = font.render(f"Nivel: {self.current_level}", True, WHITE)
             self.screen.blit(lvl, (20, 20))
 
         elif self.game_state == "COMBAT":
+            self.draw_room()
             self.combat.draw(self.screen)
-            self.draw_combat_stats()
 
         elif self.game_state == "PAUSE":
             # Escena congelada
-            self.screen.fill(self.current_bg_color)
-            self.room.draw(self.screen)
-            self.player.draw(self.screen)
-            for e in self.enemies:
-                e.draw(self.screen)
+            self.draw_room()
             # Overlay de pausa con opciones
             self.pause_menu.draw(self.screen)
 
@@ -241,11 +256,11 @@ class Game:
         elif self.game_state == "VICTORY":
             self.draw_victory()
 
+        if self.window.get_size() == self.screen.get_size():
+            self.window.blit(self.screen, (0, 0))
+        else:
+            pygame.transform.smoothscale(self.screen, self.window.get_size(), self.window)
         pygame.display.update()
-
-    def draw_combat_stats(self):
-        pygame.draw.rect(self.screen, (0,255,0), (100, 500, self.player.health, 20))
-        pygame.draw.rect(self.screen, (255,0,0), (1000, 500, self.combat_enemy.health, 20))
 
     def draw_game_over(self):
         self.screen.fill((0, 0, 0))
@@ -266,7 +281,7 @@ class Game:
         vt = f1.render("¡VICTORIA!", True, WHITE)
         self.screen.blit(vt, (WINDOW_WIDTH//2 - vt.get_width()//2, 150))
         f2 = pygame.font.Font(None, 36)
-        dt = f2.render(f"Duraste: {int(time.time() - self.game_start_time)}s", True, WHITE)
+        dt = f2.render(f"Duraste: {int(self.elapsed_time)}s", True, WHITE)
         self.screen.blit(dt, (WINDOW_WIDTH//2 - dt.get_width()//2, 250))
         pygame.draw.rect(self.screen, BUTTON_COLOR, self.game_over_button_rect)
         bt = f2.render("Volver al Menú", True, WHITE)

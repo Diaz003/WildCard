@@ -1,4 +1,8 @@
 # src/settings.py
+from pathlib import Path
+
+# Carpeta del proyecto: así el juego encuentra sus archivos se arranque desde donde se arranque
+RAIZ = Path(__file__).resolve().parent.parent
 
 # Configuración general y constantes
 WINDOW_WIDTH = 1280
@@ -10,6 +14,18 @@ ENEMY_SPEED = 150
 
 # Colores
 RED = (255, 0, 0)
+GREEN = (0, 255, 0)
 WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
 BUTTON_COLOR = (70, 70, 70)
 BUTTON_HOVER_COLOR = (100, 100, 100)
+
+
+def ruta(*partes):
+    """Ruta completa de algo que está en la carpeta assets."""
+    return str(RAIZ.joinpath("assets", *partes))
+
+
+def color_texto(fondo):
+    """Letra blanca sobre fondo oscuro y letra oscura sobre fondo claro."""
+    return WHITE if sum(fondo) < 380 else BG_COLOR

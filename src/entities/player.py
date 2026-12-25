@@ -13,12 +13,23 @@ class Player:
         self.health = 100
         self.max_health = 100
         self.animations = {
-            "idle": Animation("assets/Characters/jack/idle"),
-            "walk": Animation("assets/Characters/jack/walk")
+            "idle": Animation(ruta("Characters", "jack", "idle")),
+            "walk": Animation(ruta("Characters", "jack", "walk"))
         }
         self.current_animation = self.animations["idle"]
         self.image = self.current_animation.get_current_frame()
-        self.rect = self.image.get_rect(center=(WINDOW_WIDTH//2, WINDOW_HEIGHT//2))
+        self.rect = self.image.get_rect()
+        # Lo que choca es el cuerpo, sin los bordes vacíos del dibujo
+        self.hitbox = pygame.Rect(0, 0, 36, 46)
+        self.go_to_center()
+
+    def go_to_center(self):
+        """Vuelve al centro, el único sitio donde seguro que no hay rocas."""
+        self.pos = pygame.math.Vector2(WINDOW_WIDTH//2, WINDOW_HEIGHT//2)
+        self.update_rects()
+
+    def update_rects(self):
+        self.rect.center = self.hitbox.center = (round(self.pos.x), round(self.pos.y))
 
     def handle_input(self):
         keys = pygame.key.get_pressed()
@@ -35,23 +46,21 @@ class Player:
         self.current_animation.update(dt)
         self.image = self.current_animation.get_current_frame()
 
+    def move(self, dx, dy):
+        """Se mueve si puede. Se llama una vez por eje para poder resbalar por las paredes."""
+        old_pos = self.pos.copy()
+        self.pos += (dx, dy)
+        self.update_rects()
+        if self.game.room.collides(self.hitbox):
+            self.pos = old_pos
+            self.update_rects()
+
     def update(self, dt):
-        old_pos = self.rect.copy()
         self.handle_input()
-        self.rect.center += self.direction * self.speed * dt
+        # pos guarda los decimales: con el rect solo, iría más rápido hacia un lado que hacia el otro
+        self.move(self.direction.x * self.speed * dt, 0)
+        self.move(0, self.direction.y * self.speed * dt)
         self.animate(dt)
-        for y in range(self.game.room.height):
-            for x in range(self.game.room.width):
-                if self.game.room.layout[y][x] in [1, 2]:
-                    tile_rect = pygame.Rect(
-                        x * self.game.room.tile_size,
-                        y * self.game.room.tile_size,
-                        self.game.room.tile_size,
-                        self.game.room.tile_size
-                    )
-                    if self.rect.colliderect(tile_rect):
-                        self.rect = old_pos
-                        break
 
     def draw(self, screen):
         screen.blit(self.image, self.rect)

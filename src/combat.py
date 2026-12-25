@@ -5,9 +5,10 @@ from src.settings import *
 from src.entities.cards import Card
 
 class Combat:
-    def __init__(self, player, enemy):
+    def __init__(self, player, enemy, enemy_name="Enemigo"):
         self.player = player
         self.enemy = enemy
+        self.enemy_name = enemy_name
         self.font = pygame.font.Font(None, 36)
         self.background = self.load_background()
         self.state = "player_turn"
@@ -20,7 +21,7 @@ class Combat:
     def load_background(self):
         bg = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         bg.set_alpha(220)
-        bg.fill((0, 0, 0))
+        bg.fill(BLACK)
         return bg
 
     def generate_cards(self):
@@ -47,7 +48,7 @@ class Combat:
                 dmg = int(card.value)*2
             else:
                 dmg = 15
-            self.enemy.health -= dmg
+            self.enemy.health = max(0, self.enemy.health - dmg)
         self.state = "enemy_turn"
         self.delay_timer = 0
         self.enemy_turn_flash = 0.5
@@ -59,8 +60,8 @@ class Combat:
                 card.update(dt, mouse_pos)
         elif self.state == "enemy_turn":
             self.delay_timer += dt
-            if self.delay_timer >= 1.0:
-                self.player.health -= self.enemy_attack_damage
+            if self.enemy.health > 0 and self.delay_timer >= 1.0:
+                self.player.health = max(0, self.player.health - self.enemy_attack_damage)
                 if self.player.health > 0:
                     self.state = "player_turn"
                 else:
@@ -73,6 +74,15 @@ class Combat:
         if self.state == "finished":
             self.transition_timer += dt
 
+    def draw_health(self, screen, x, name, fighter, color):
+        """Barra con la vida que queda sobre la vida total."""
+        width = 200
+        filled = width * fighter.health // fighter.max_health
+        label = self.font.render(f"{name}  {fighter.health}/{fighter.max_health}", True, WHITE)
+        screen.blit(label, (x, 465))
+        pygame.draw.rect(screen, BUTTON_COLOR, (x, 500, width, 20))
+        pygame.draw.rect(screen, color, (x, 500, filled, 20))
+
     def draw(self, screen):
         screen.blit(self.background, (0,0))
         if self.state == "enemy_turn":
@@ -81,7 +91,7 @@ class Combat:
             if self.enemy_turn_flash > 0:
                 s = pygame.Surface(self.enemy.rect.size)
                 s.set_alpha(int(self.enemy_turn_flash*255))
-                s.fill((255,0,0))
+                s.fill(RED)
                 screen.blit(s, self.enemy.rect.topleft)
         if self.state == "player_turn":
             title = self.font.render("¡COMBATE! Selecciona una carta", True, WHITE)
@@ -94,5 +104,5 @@ class Combat:
         elif self.state == "finished":
             end_txt = self.font.render("¡COMBATE FINALIZADO!", True, WHITE)
             screen.blit(end_txt, (WINDOW_WIDTH//2 - end_txt.get_width()//2, 30))
-        pygame.draw.rect(screen, (0,255,0), (100,500, self.player.health,20))
-        pygame.draw.rect(screen, (255,0,0), (1000,500, self.enemy.health,20))
+        self.draw_health(screen, 100, "Jack", self.player, GREEN)
+        self.draw_health(screen, WINDOW_WIDTH - 300, self.enemy_name, self.enemy, RED)
